@@ -5,6 +5,7 @@ package statusreport
 import (
 	"context"
 	"fmt"
+	"sort"
 	"time"
 
 	scyllav1alpha1 "github.com/scylladb/scylla-operator/pkg/api/scylla/v1alpha1"
@@ -132,6 +133,9 @@ func getNodeStatusReport(ctx context.Context) *internalapi.NodeStatusReport {
 			Status: scyllaClientNodeStatusToScyllaV1Alpha1NodeStatus(ns.Status),
 		})
 	}
+	sort.Slice(observedNodeStatuses, func(i, j int) bool {
+		return observedNodeStatuses[i].HostID < observedNodeStatuses[j].HostID
+	})
 
 	return &internalapi.NodeStatusReport{
 		ObservedNodes: observedNodeStatuses,
